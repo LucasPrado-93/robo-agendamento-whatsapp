@@ -1,0 +1,13 @@
+{
+  "name": "robo-agendamento-whatsapp",
+  "version": "1.0.0",
+  "description": "Robô de agendamento pelo WhatsApp com a API oficial da Meta e Cloudflare Workers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/flow.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "license": "UNLICENSED"
+}

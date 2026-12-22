@@ -1,0 +1,12 @@
+name = "robo-agendamento"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "robo-agendamento"
+database_id = "COLE_AQUI_O_ID_DO_BANCO"
+
+# Lembretes: todo dia às 21h UTC (18h em Brasília)
+[triggers]
+crons = ["0 21 * * *"]

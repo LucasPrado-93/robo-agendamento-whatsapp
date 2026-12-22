@@ -1,0 +1,22 @@
+{
+  "nomeLoja": "Barbearia Corte Fino",
+  "nomeAtendente": "o Rafael",
+  "endereco": "Rua das Palmeiras, 120, Centro.\nAbrimos de segunda a sábado, das 9h às 19h.",
+  "fusoHoras": -3,
+  "diasAbertos": [1, 2, 3, 4, 5, 6],
+  "diasParaFrente": 7,
+  "horarios": ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
+  "profissionais": ["Rafael", "Diego"],
+  "servicos": [
+    { "nome": "Corte", "preco": 40, "minutos": 30 },
+    { "nome": "Barba", "preco": 30, "minutos": 30 },
+    { "nome": "Corte + barba", "preco": 60, "minutos": 60 },
+    { "nome": "Sobrancelha", "preco": 15, "minutos": 15 },
+    { "nome": "Pigmentação", "preco": 50, "minutos": 45 }
+  ],
+  "bloqueios": [
+    { "dia": "2026-12-25" },
+    { "dia": "2027-01-01" }
+  ],
+  "modeloLembrete": "lembrete_horario"
+}
