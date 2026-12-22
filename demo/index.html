@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo bot de agendamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#101614);--ink:light-dark(#18201d,#e8efe9);--mut:light-dark(#5e6b65,#9aaba3);--card:light-dark(#fff,#18211e);--line:light-dark(#e1dccf,#26322d);--teal:#0b6b5a;--acc:#e8553e;--chat:light-dark(#efe7dc,#0c1311);--me:light-dark(#d6f5c8,#155c46);--bot:light-dark(#fff,#1f2a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--teal);color:#fff;padding:28px 16px 22px}
+header div,main{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700}
+header p{margin:0;max-width:62ch;color:#d9efe9}
+main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;padding:24px 16px 40px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.phone{background:#111;border-radius:34px;padding:10px;box-shadow:0 20px 50px #0003}
+.scr{border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:min(720px,82vh);background:var(--chat)}
+.top{background:var(--teal);color:#fff;display:flex;gap:10px;align-items:center;padding:12px 14px}
+.av{width:38px;height:38px;border-radius:50%;background:#f2c94c;color:#3a2a00;display:grid;place-items:center;font-weight:700}
+.top b{display:block;font-size:15px}.top small{color:#cfe9e2;font-size:13px}
+#log{flex:1;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:84%;padding:7px 10px 5px;border-radius:10px;font-size:15px;white-space:pre-line;box-shadow:0 1px 0 #0001}
+.m time{display:block;text-align:right;font-size:11px;color:var(--mut);margin-top:2px}
+.bot{background:var(--bot);align-self:flex-start;border-top-left-radius:2px}
+.me{background:var(--me);align-self:flex-end;border-top-right-radius:2px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%}
+.btns button{background:var(--bot);color:var(--teal);border:1px solid var(--line);border-radius:18px;padding:9px 14px;font:600 14px Inter,sans-serif;min-height:44px;cursor:pointer}
+:root[data-theme=dark] .btns button{color:#7fe0c8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btns button{color:#7fe0c8}}
+.btns button:focus-visible,form button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+form{display:flex;gap:8px;padding:8px;background:var(--chat);border-top:1px solid var(--line)}
+input{flex:1;font:16px Inter,sans-serif;padding:10px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+form button{width:46px;height:46px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:18px;cursor:pointer}
+.note{font-size:13px;color:var(--mut);margin:10px 4px 0}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.side>p{color:var(--mut);margin:0 0 16px;max-width:60ch}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.day h3{margin:0 0 8px;font-size:16px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center;font-size:15px}
+.row:first-of-type{border-top:0}
+.row b{font-variant-numeric:tabular-nums}
+.tag{font-size:13px;padding:3px 9px;border-radius:12px;background:light-dark(#e3f3ee,#173a31);color:light-dark(#0b6b5a,#8fe3cc)}
+.tag.new{background:var(--acc);color:#fff}
+.empty{color:var(--mut);font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.feat b{display:block;margin-bottom:4px}
+.feat span{color:var(--mut);font-size:15px}
+.reset{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 14px;font:500 14px Inter,sans-serif;min-height:44px;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Robô de agendamento pelo WhatsApp</h1>
+<p>Converse com o robô no celular abaixo como se fosse um cliente. O horário marcado aparece na hora na agenda do dono, ao lado.</p>
+</div></header>
+<main>
+<section>
+<div class="phone"><div class="scr">
+<div class="top"><div class="av">BC</div><div><b>Barbearia Corte Fino</b><small>robô de atendimento · online</small></div></div>
+<div id="log" aria-live="polite"></div>
+<form id="f"><input id="txt" autocomplete="off" placeholder="Digite uma mensagem" aria-label="Mensagem"><button aria-label="Enviar">➤</button></form>
+</div></div>
+<p class="note">Barbearia, preços e horários são de exemplo. No WhatsApp real a conversa é a mesma, com os mesmos botões.</p>
+</section>
+<section class="side">
+<h2>Agenda do dono</h2>
+<p>É isto que o barbeiro vê. Ninguém precisou responder: o robô ofereceu só os horários livres e já confirmou.</p>
+<div id="agenda"></div>
+<button class="reset" id="reset">Limpar agendamentos de teste</button>
+<div class="feat">
+<div><b>Atende 24 horas</b><span>Marca horário de madrugada, no domingo e no meio de um corte.</span></div>
+<div><b>Sem horário duplicado</b><span>Só mostra o que está livre para cada profissional.</span></div>
+<div><b>Lembrete na véspera</b><span>O cliente confirma ou remarca com um toque, e o horário vago volta para a agenda.</span></div>
+<div><b>Passa para uma pessoa</b><span>Se o cliente pedir, o robô chama o dono na conversa.</span></div>
+</div>
+</section>
+</main>
+<script>
+{
+const SERV=[["Corte",40,30],["Barba",30,30],["Corte + barba",60,60],["Sobrancelha",15,15],["Pigmentação",50,45]];
+const PROF=["Rafael","Diego"];
+const HORAS=["09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00","18:00"];
+const DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
+const brl=v=>"R$ "+v.toFixed(2).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=i=>document.getElementById(i);
+const log=$("log");
+let ag=[];try{ag=JSON.parse(localStorage.getItem("demo-ag")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("demo-ag",JSON.stringify(ag))}catch(e){}};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const label=s=>{const[y,m,d]=s.split("-").map(Number),dt=new Date(y,m-1,d);return DIAS[dt.getDay()]+" "+String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")};
+// alguns horários já ocupados, para parecer uma agenda de verdade
+const busy=(dia,p,h)=>{const k=(dia+p+h).split("").reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);return k%3===0};
+const taken=(dia,p,h)=>busy(dia,p,h)||ag.some(a=>a.dia===dia&&a.prof===p&&a.hora===h);
+let st={passo:"inicio"};
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function say(t,who){const d=document.createElement("div");d.className="m "+who;d.innerHTML=esc(t)+"<time>"+now()+"</time>";log.appendChild(d);log.scrollTop=log.scrollHeight}
+function opts(list){const b=document.createElement("div");b.className="btns";b.innerHTML=list.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join("");b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;b.remove();user(list[+x.dataset.i])});log.appendChild(b);log.scrollTop=log.scrollHeight}
+function bot(t,list){setTimeout(()=>{say(t,"bot");if(list)opts(list)},450)}
+function menu(){st={passo:"menu"};bot("Como posso ajudar?",["Agendar horário","Ver preços","Meus horários","Endereço","Falar com o barbeiro"])}
+function dias(){const r=[],d=new Date();for(let i=0;r.length<6&&i<10;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if(x.getDay()!==0)r.push(ymd(x))}return r}
+function user(t){
+  document.querySelectorAll(".btns").forEach(b=>b.remove());
+  say(t,"me");
+  const n=t.trim().toLowerCase();
+  if(st.passo==="inicio"||/^(oi|olá|ola|menu|bom dia|boa tarde|boa noite)\b/.test(n)&&st.passo!=="nome"){bot("Olá! 👋 Aqui é o robô da Barbearia Corte Fino. Eu marco seu horário em menos de um minuto.");menu();return}
+  if(st.passo==="menu"){
+    if(n.includes("agendar")){st={passo:"serv"};bot("Qual serviço?",SERV.map(s=>s[0]+" · "+brl(s[1])));return}
+    if(n.includes("preço")){bot(SERV.map(s=>`${s[0]}: ${brl(s[1])} (${s[2]} min)`).join("\n"));menu();return}
+    if(n.includes("meus")){const mine=ag.filter(a=>a.dia>=ymd(new Date()));bot(mine.length?"Seus horários:\n"+mine.map(a=>`${label(a.dia)} às ${a.hora}: ${a.serv} com ${a.prof}`).join("\n"):"Você ainda não tem horário marcado.");menu();return}
+    if(n.includes("endereço")){bot("Rua das Palmeiras, 120, Centro.\nAbrimos de segunda a sábado, das 9h às 19h.");menu();return}
+    if(n.includes("barbeiro")){bot("Certo! Avisei o Rafael, ele te responde aqui em instantes. 🙂");st={passo:"inicio"};return}
+    bot("Não entendi. Toque numa das opções:");menu();return}
+  if(st.passo==="serv"){const s=SERV.find(s=>t.startsWith(s[0]+" ·")||t===s[0]);if(!s){bot("Toque num dos serviços:",SERV.map(s=>s[0]+" · "+brl(s[1])));return}st.serv=s;st.passo="prof";bot("Com quem?",[...PROF,"Tanto faz"]);return}
+  if(st.passo==="prof"){st.prof=PROF.includes(t)?t:null;st.passo="dia";bot("Para qual dia?",dias().map(label));return}
+  if(st.passo==="dia"){const d=dias().find(x=>label(x)===t);if(!d){bot("Escolha um dos dias:",dias().map(label));return}st.dia=d;
+    const hoje=ymd(new Date()),agora=now();
+    const livres=HORAS.filter(h=>!(d===hoje&&h<=agora)).flatMap(h=>{const ps=st.prof?[st.prof]:PROF;const p=ps.find(p=>!taken(d,p,h));return p?[[h,p]]:[]});
+    if(!livres.length){bot("Esse dia já está cheio. Escolha outro:",dias().filter(x=>x!==d).map(label));return}
+    st.livres=livres;st.passo="hora";bot(`Horários livres ${label(d)}:`,livres.map(([h,p])=>st.prof?h:`${h} (${p})`));return}
+  if(st.passo==="hora"){const l=st.livres.find(([h])=>t.startsWith(h));if(!l){bot("Escolha um dos horários:",st.livres.map(([h,p])=>st.prof?h:`${h} (${p})`));return}st.hora=l[0];st.profFinal=l[1];st.passo="nome";bot("Para finalizar, qual é o seu nome?");return}
+  if(st.passo==="nome"){if(n.length<2){bot("Me diga seu nome, por favor.");return}st.nome=t.trim().slice(0,40);st.passo="conf";
+    bot(`Confere?\n✂️ ${st.serv[0]} (${brl(st.serv[1])})\n💈 ${st.profFinal}\n📅 ${label(st.dia)} às ${st.hora}\n🙋 ${st.nome}`,["Confirmar","Mudar"]);return}
+  if(st.passo==="conf"){if(n.startsWith("confirmar")){ag.push({dia:st.dia,hora:st.hora,prof:st.profFinal,serv:st.serv[0],nome:st.nome,novo:1});save();draw();
+      bot(`Pronto, ${st.nome}! ✅ Horário confirmado.\nNa véspera eu te mando um lembrete para confirmar. Até lá!`);st={passo:"inicio"};
+      setTimeout(()=>bot(`🔔 Exemplo do lembrete da véspera:\n"Oi, ${st.nome||"tudo bem"}! Amanhã às ${ag[ag.length-1].hora} você tem ${ag[ag.length-1].serv} com ${ag[ag.length-1].prof}. Confirma?"`,["Confirmo","Preciso remarcar"]),1600);return}
+    st={passo:"menu"};bot("Sem problema, vamos de novo.");menu();return}
+  if(/confirmo/.test(n)){bot("Obrigado! Te esperamos. 💈");st={passo:"inicio"};return}
+  if(/remarcar/.test(n)){const a=ag.pop();save();draw();bot(`Cancelei ${label(a.dia)} às ${a.hora} e o horário voltou para a agenda. Vamos marcar outro?`);menu();return}
+  bot("Digite oi para começar.");st={passo:"inicio"}}
+function draw(){
+  const by={};ag.forEach(a=>(by[a.dia]=by[a.dia]||[]).push(a));
+  const ks=Object.keys(by).sort();
+  $("agenda").innerHTML=ks.length?ks.map(k=>`<div class="day"><h3>${esc(label(k))}</h3>${by[k].sort((a,b)=>a.hora<b.hora?-1:1).map(a=>`<div class="row"><b>${esc(a.hora)}</b><span>${esc(a.nome)} · ${esc(a.serv)}</span><span class="tag${a.novo?" new":""}">${esc(a.prof)}</span></div>`).join("")}</div>`).join(""):`<div class="day"><p class="empty">Nenhum horário marcado ainda. Diga "oi" ao robô e marque um.</p></div>`}
+$("f").addEventListener("submit",e=>{e.preventDefault();const v=$("txt").value.trim();if(!v)return;$("txt").value="";user(v)});
+$("reset").addEventListener("click",()=>{ag=[];save();draw()});
+draw();
+bot("Toque em \"Oi\" ou digite uma mensagem para começar.",["Oi"]);
+}
+</script>
+</body>
+</html>
